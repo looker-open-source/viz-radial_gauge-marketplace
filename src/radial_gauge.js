@@ -7,7 +7,6 @@ import React, {useEffect} from 'react';
 import * as d3 from 'd3';
 import SSF from 'ssf';
 // import { configs } from 'eslint-plugin-prettier';
-import {parseFillColors} from './color';
 import {mapBetween} from './math';
 import {getLabel} from './string';
 
@@ -164,7 +163,7 @@ const drawRadial = (props, container) => {
       .attr('stroke', `${props.color}`)
       .attr('stroke-width', '1px');
   } else if (props.gauge_fill_type === 'segment') {
-    const fillColors = parseFillColors(props.fill_colors);
+    const fillColors = props.fill_colors;
     const len = fillColors.length;
     fillColors.forEach((color, i) => {
       var Jpro = i / len;
@@ -188,10 +187,10 @@ const drawRadial = (props, container) => {
         .attr('stroke-width', '1px');
     });
   } else if (props.gauge_fill_type === 'progress-gradient') {
-    const fillColors = parseFillColors(props.fill_colors);
+    const fillColors = props.fill_colors;
     let divisor = 1 / fillColors.length;
     let which = Math.floor(proportion / divisor);
-    which = Math.max(0, Math.min(fillColors.length - 1, which));
+    which = Math.max(0, Math.min(fillColors.length - 1, which)) || 0;
     var fill_generator = d3
       .arc()
       .innerRadius(cutoutCalc)
