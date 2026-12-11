@@ -7,6 +7,7 @@ import RadialGauge from './radial_gauge';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import SSF from 'ssf';
+import {DEFAULT_FILL_COLORS, parseFillColors} from './color';
 import {trimSpecialCharacters} from './string';
 
 const DEFAULT_MAX_RANGE = null;
@@ -615,7 +616,7 @@ if (
       type: 'array',
       label: 'Gauge Segment Colors',
       section: 'Style',
-      default: ['#7FCDAE', '#ffed6f', '#EE7772'],
+      default: DEFAULT_FILL_COLORS,
       display: 'colors',
       order: 11,
     },
@@ -800,6 +801,10 @@ if (
       let default_max = Math.ceil(num / fac) * fac;
       config.range_max = default_max;
     }
+    const parsedFillColors = parseFillColors(
+      config.fill_colors,
+      this.options.fill_colors.default
+    );
     var viz = this;
     if (config.viz_trellis_by === 'none') {
       viz.radialProps = {
@@ -833,7 +838,7 @@ if (
         range_x: config.range_x,
         range_y: config.range_y,
         gauge_fill_type: config.gauge_fill_type,
-        fill_colors: config.fill_colors,
+        fill_colors: parsedFillColors,
         range_color: config.range_color,
 
         spinner: config.spinner_length, // SPINNER SETTINGS
@@ -913,7 +918,7 @@ if (
           range_x: config.range_x,
           range_y: config.range_y,
           gauge_fill_type: config.gauge_fill_type,
-          fill_colors: config.fill_colors,
+          fill_colors: parsedFillColors,
           range_color: config.range_color,
           spinner: config.spinner_length,
           spinner_weight: config.spinner_weight,

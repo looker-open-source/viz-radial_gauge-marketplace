@@ -7,6 +7,7 @@ import React, {useEffect} from 'react';
 import * as d3 from 'd3';
 import SSF from 'ssf';
 // import { configs } from 'eslint-plugin-prettier';
+import {parseFillColors} from './color';
 import {mapBetween} from './math';
 import {getLabel} from './string';
 
@@ -163,8 +164,9 @@ const drawRadial = (props, container) => {
       .attr('stroke', `${props.color}`)
       .attr('stroke-width', '1px');
   } else if (props.gauge_fill_type === 'segment') {
-    let len = props.fill_colors.length;
-    props.fill_colors.map((d, i) => {
+    const fillColors = parseFillColors(props.fill_colors);
+    const len = fillColors.length;
+    fillColors.forEach((color, i) => {
       var Jpro = i / len;
       var Jstan = props.angle * 2 * Jpro - props.angle;
       var JiAngle = (Jstan * Math.PI * 2) / 360;
@@ -181,14 +183,15 @@ const drawRadial = (props, container) => {
         .append('path')
         .attr('class', `gaugeFill-${i}`)
         .attr('d', fill_generator)
-        .attr('fill', props.fill_colors[i])
-        .attr('stroke', `${props.fill_colors[i]}`)
+        .attr('fill', color)
+        .attr('stroke', `${color}`)
         .attr('stroke-width', '1px');
     });
   } else if (props.gauge_fill_type === 'progress-gradient') {
-    let divisor = 1 / props.fill_colors.length;
+    const fillColors = parseFillColors(props.fill_colors);
+    let divisor = 1 / fillColors.length;
     let which = Math.floor(proportion / divisor);
-    which = proportion >= 1 ? props.fill_colors.length - 1 : which;
+    which = Math.max(0, Math.min(fillColors.length - 1, which));
     var fill_generator = d3
       .arc()
       .innerRadius(cutoutCalc)
@@ -199,8 +202,8 @@ const drawRadial = (props, container) => {
       .append('path')
       .attr('class', 'gaugeFill')
       .attr('d', fill_generator)
-      .attr('fill', props.fill_colors[which])
-      .attr('stroke', `${props.fill_colors[which]}`)
+      .attr('fill', fillColors[which])
+      .attr('stroke', `${fillColors[which]}`)
       .attr('stroke-width', '1px');
   }
   // creates a left arm border
