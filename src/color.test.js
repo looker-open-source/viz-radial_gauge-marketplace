@@ -63,8 +63,58 @@ describe('parseFillColors', () => {
     expect(parseFillColors([null, 42])).toEqual(DEFAULT_FILL_COLORS);
   });
 
-  test('returns a fresh copy of the fallback array', () => {
+  test('returns a fresh copy of the fallback array and freezes DEFAULT_FILL_COLORS', () => {
     const result = parseFillColors([]);
     expect(result).not.toBe(DEFAULT_FILL_COLORS);
+    expect(Object.isFrozen(DEFAULT_FILL_COLORS)).toBe(true);
+  });
+
+  test('handles single-color and mixed multi-element comma-separated arrays', () => {
+    expect(parseFillColors(['#2196F3'])).toEqual(['#2196F3']);
+    expect(parseFillColors(['#2196F3,#9C27B0', '#FF9800'])).toEqual([
+      '#2196F3',
+      '#9C27B0',
+      '#FF9800',
+    ]);
+  });
+
+  test('supports custom fallback arrays and falls back to DEFAULT_FILL_COLORS when invalid', () => {
+    const customFallback = ['#111111', '#222222'];
+    const result = parseFillColors([], customFallback);
+    expect(result).toEqual(customFallback);
+    expect(result).not.toBe(customFallback);
+
+    expect(parseFillColors([], [])).toEqual(DEFAULT_FILL_COLORS);
+    expect(parseFillColors([], null)).toEqual(DEFAULT_FILL_COLORS);
+    expect(parseFillColors([], '#111111')).toEqual(DEFAULT_FILL_COLORS);
+  });
+
+  test('filters out SVG url(...) paint-server tokens case-insensitively', () => {
+    expect(
+      parseFillColors([
+        'url(#grad), #2196F3, URL(https://example.com/paint.svg#p), "url(#quoted)", #FF9800',
+      ])
+    ).toEqual(['#2196F3', '#FF9800']);
+    expect(parseFillColors(['url(#grad)', 'URL (#other)'])).toEqual(
+      DEFAULT_FILL_COLORS
+    );
+  });
+
+  test('handles nested and unbalanced parentheses deterministically', () => {
+    expect(
+      parseFillColors([
+        'color-mix(in srgb, rgb(33, 150, 243) 50%, #9C27B0), #FF9800',
+      ])
+    ).toEqual([
+      'color-mix(in srgb, rgb(33, 150, 243) 50%, #9C27B0)',
+      '#FF9800',
+    ]);
+    expect(parseFillColors(['#2196F3), #9C27B0'])).toEqual([
+      '#2196F3)',
+      '#9C27B0',
+    ]);
+    expect(parseFillColors(['rgb(33, 150, 243, #9C27B0, #FF9800'])).toEqual([
+      'rgb(33, 150, 243, #9C27B0, #FF9800',
+    ]);
   });
 });

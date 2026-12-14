@@ -616,7 +616,7 @@ if (
       type: 'array',
       label: 'Gauge Segment Colors',
       section: 'Style',
-      default: DEFAULT_FILL_COLORS,
+      default: [...DEFAULT_FILL_COLORS],
       display: 'colors',
       order: 11,
     },
