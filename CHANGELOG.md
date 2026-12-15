@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.5](https://github.com/looker-open-source/viz-radial_gauge-marketplace/compare/v2.0.4...v2.0.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* parse comma-separated fill_colors values and fall back to default palette ([#124](https://github.com/looker-open-source/viz-radial_gauge-marketplace/issues/124)) ([cc1eaa8](https://github.com/looker-open-source/viz-radial_gauge-marketplace/commit/cc1eaa8e76e06dafc9eabad6e436bc1b3ae70a93))
+
 ## [2.0.4](https://github.com/looker-open-source/viz-radial_gauge-marketplace/compare/v1.0.5...v2.0.4) (2026-11-10)
 
 
