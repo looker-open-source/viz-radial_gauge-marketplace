@@ -895,7 +895,8 @@ if (
     } else {
       // fallback done() in case chunk_multiples is totally empty during a trellis render
       if (chunk_multiples.length === 0) {
-        viz.chart = ReactDOM.render(<></>, viz.container);
+        ReactDOM.unmountComponentAtNode(viz.container);
+        viz.chart = null;
         done();
         return;
       }

@@ -115,12 +115,21 @@ describe('drawRadial', () => {
     expect(container.style.height).toBe('200px');
   });
 
-  test('clears stale SVG when value updates to null, undefined, or NaN', () => {
+  test('clears stale SVG when value updates to null, undefined, NaN, infinite, or non-numeric strings', () => {
     const dom = createDom();
     const container = dom.window.document.createElement('div');
     dom.window.document.body.appendChild(container);
 
-    for (const invalidValue of [null, undefined, Number.NaN]) {
+    for (const invalidValue of [
+      null,
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      'abc',
+      '',
+      '   ',
+    ]) {
       drawRadial(makeBaseProps({value: 50}), container);
       expect(container.querySelectorAll('svg')).toHaveLength(1);
 

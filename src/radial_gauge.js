@@ -74,7 +74,8 @@ export const drawRadial = (props, container) => {
   if (
     !container ||
     props.value == null ||
-    Number.isNaN(props.value) ||
+    (typeof props.value === 'string' && props.value.trim() === '') ||
+    !Number.isFinite(Number(props.value)) ||
     !props.range ||
     !(props.w > 0) ||
     !(props.h > 0)
