@@ -65,13 +65,19 @@ function wrap(text, width) {
   });
 }
 
-const drawRadial = (props, container) => {
+export const drawRadial = (props, container) => {
+  // Clear any previously rendered SVG in this gauge container before early
+  // validation guards so stale gauges do not persist on null/NaN updates.
+  if (container) {
+    d3.select(container).selectAll('*').remove();
+  }
   if (
+    !container ||
     props.value == null ||
     Number.isNaN(props.value) ||
     !props.range ||
-    !props.w ||
-    !props.h
+    !(props.w > 0) ||
+    !(props.h > 0)
   ) {
     return;
   }
@@ -87,37 +93,18 @@ const drawRadial = (props, container) => {
       ? cutoutCalc
       : radius * spinnerStandard;
 
-  // Ditch whatever is in our viz window
-  if (props.trellis_by === 'none') {
-    d3.selectAll(`.viz > *`).remove();
-    d3.selectAll(`.${props.cleanup}`).remove();
-    d3.selectAll(`[class^='subgauge']`).remove();
-    // console.log(d3.selectAll(`class^='subgauge'`))
-  } else {
-    // d3.select(`.viz > *`).remove();
-    d3.selectAll(`.gauge`).remove();
-    d3.selectAll(`.${props.cleanup}`).remove();
-    // console.log(props.trellis_limit, d3.selectAll(`[class^='subgauge']`).size())
-    var overfill = d3.range(
-      props.trellis_limit,
-      d3.selectAll(`[class^='subgauge']`).size() + 1
-    );
-    overfill.forEach(function (d) {
-      d3.selectAll(`.subgauge${d}`).remove();
-    });
-  }
   // div that houses the svg
-  var div = d3
-    .select(container)
+  d3.select(container)
     .style('overflow', 'hidden')
     .style('position', 'relative')
-    .attr('height', props.h + 'px')
-    .attr('width', props.target_weight + 'px');
+    .style('width', `${props.w}px`)
+    .style('height', `${props.h}px`);
   // append a fresh svg
   const svg = d3.select(container).append('svg');
   svg
-    .attr('width', '100%')
-    .attr('height', '100%')
+    .attr('width', props.w)
+    .attr('height', props.h)
+    .style('display', 'block')
     .attr('id', 'svg-viz')
     .attr('class', props.cleanup)
     .attr('preserveAspectRatio', 'xMidYMid meet')
