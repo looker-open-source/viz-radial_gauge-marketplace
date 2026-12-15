@@ -12,9 +12,33 @@ import {trimSpecialCharacters} from './string';
 
 const DEFAULT_MAX_RANGE = null;
 
-export const calculateTrellisLimit = (trellisBy, cols, rows, dataLength, pivotsLength) => {
-  // in case cols/rows are undefined
-  const maxGauges = (cols || 1) * (rows || 1);
+export const normalizeTrellisCount = value => {
+  const parsed = Math.floor(Number(value));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+};
+
+export const getTrellisGridStyle = (cols, rows, width, height) => {
+  const trellisCols = normalizeTrellisCount(cols);
+  const trellisRows = normalizeTrellisCount(rows);
+  return {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${trellisCols}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${trellisRows}, minmax(0, 1fr))`,
+    width: `${width}px`,
+    height: `${height}px`,
+    overflow: 'hidden',
+  };
+};
+
+export const calculateTrellisLimit = (
+  trellisBy,
+  cols,
+  rows,
+  dataLength,
+  pivotsLength
+) => {
+  // in case cols/rows are undefined or non-positive
+  const maxGauges = normalizeTrellisCount(cols) * normalizeTrellisCount(rows);
 
   if (trellisBy === 'row') {
     return Math.min(maxGauges, dataLength);
@@ -871,9 +895,16 @@ if (
     } else {
       // fallback done() in case chunk_multiples is totally empty during a trellis render
       if (chunk_multiples.length === 0) {
+        ReactDOM.unmountComponentAtNode(viz.container);
+        viz.chart = null;
         done();
         return;
       }
+
+      const trellisCols = normalizeTrellisCount(config.trellis_cols);
+      const trellisRows = normalizeTrellisCount(config.trellis_rows);
+      const subWidth = width / trellisCols;
+      const subHeight = height / trellisRows;
 
       // tracking mechanism to ensure done() is called only once, after all gauges finish
       let gaugesFinished = 0;
@@ -894,8 +925,8 @@ if (
           cleanup: `subgauge${i}`,
           trellis_by: config.viz_trellis_by,
           trellis_limit: limit,
-          w: width / config.trellis_cols,
-          h: height / config.trellis_rows,
+          w: subWidth,
+          h: subHeight,
           limiting_aspect: width < height ? 'vw' : 'vh',
           margin: margin,
           style: config.style,
@@ -944,9 +975,14 @@ if (
         return <RadialGauge key={`subgauge-${i}`} {...subGaugeProps} />;
       });
 
-      // render the entire array of components simultaneously in one React Fragment
+      // render the entire array of components in a CSS Grid container matching trellis_cols x trellis_rows
       viz.chart = ReactDOM.render(
-        <React.Fragment>{trellisComponents}</React.Fragment>,
+        <div
+          className="viz-trellis-grid"
+          style={getTrellisGridStyle(trellisCols, trellisRows, width, height)}
+        >
+          {trellisComponents}
+        </div>,
         viz.container
       );
     }
