@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.6](https://github.com/looker-open-source/viz-radial_gauge-marketplace/compare/v2.0.5...v2.0.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* improve gauge container sizing, trellis grid layout, and render cleanup ([#126](https://github.com/looker-open-source/viz-radial_gauge-marketplace/issues/126)) ([b25a4dd](https://github.com/looker-open-source/viz-radial_gauge-marketplace/commit/b25a4dde1d53e4fcbf902c28d84cb52ef55779d9))
+
 ## [2.0.5](https://github.com/looker-open-source/viz-radial_gauge-marketplace/compare/v2.0.4...v2.0.5) (2026-12-14)
 
 
